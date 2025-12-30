@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pachinko Master: Extreme Challenge</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Fredoka+One&family=Share+Tech+Mono&family=Rye&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================
+           1. CSS VARIABLES
+           ========================================= */
+        :root {
+            --bg-color: #000;
+            --text-color: #fff;
+            --accent-color: #fff;
+            --secondary-color: #888;
+            --glass-panel: rgba(255,255,255,0.1);
+            --border-radius: 0px;
+            --glow: none;
+            --font-main: sans-serif;
+            --font-header: sans-serif;
+            --input-bg: #fff;
+        }
+        /* THEME: CYBER */
+        body.theme-cyber {
+            --bg-color: #050510;
+            --text-color: #fff;
+            --accent-color: #00f3ff;
+            --secondary-color: #ff0055;
+            --glass-panel: rgba(10, 20, 40, 0.95);
+            --border-radius: 2px;
+            --glow: 0 0 15px var(--accent-color);
+            --font-main: 'Share Tech Mono', monospace;
+            --font-header: 'Orbitron', sans-serif;
+            --btn-bg: rgba(0,0,0,0.8);
+            --input-bg: rgba(0, 0, 0, 0.5);
+        }
+        /* THEME: KAWAII */
+        body.theme-kawaii {
+            --bg-color: #ff9ff3;
+            --text-color: #2d3436;
+            --accent-color: #ff7675;
+            --secondary-color: #74b9ff;
+            --glass-panel: rgba(255, 255, 255, 0.95);
+            --border-radius: 30px;
+            --glow: 0 5px 15px rgba(0,0,0,0.1);
+            --font-main: 'Nunito', sans-serif;
+            --font-header: 'Fredoka One', cursive;
+            --btn-bg: #ffffff;
+            --input-bg: #fff0f6;
+        }
+        /* THEME: RETRO */
+        body.theme-retro {
+            --bg-color: #2b0808;
+            --text-color: #f1c40f;
+            --accent-color: #ffd700;
+            --secondary-color: #c0392b;
+            --glass-panel: rgba(40, 10, 10, 0.95);
+            --border-radius: 10px;
+            --glow: 0 0 10px #ffd700;
+            --font-main: 'Courier New', monospace;
+            --font-header: 'Rye', serif;
+            --btn-bg: #4a0404;
+            --input-bg: #220000;
+        }
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-main);
+            height: 100vh; width: 100vw;
+            overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+            transition: background 0.5s ease, color 0.5s ease;
+            user-select: none;
+        }
+        /* =========================================
+           2. BACKGROUNDS (ISOLATED)
+           ========================================= */
+        .bg-layer { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+        
+        body.theme-cyber .bg-cyber { display: block; }
+        .bg-cyber { background: radial-gradient(circle at center, #1a1a2e 0%, #000 100%); }
+        .cyber-grid {
+            position: absolute; width: 200%; height: 200%; bottom: -50%; left: -50%;
+            background-image: linear-gradient(rgba(0, 243, 255, 0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 243, 255, 0.2) 1px, transparent 1px);
+            background-size: 50px 50px; transform: perspective(500px) rotateX(60deg);
+            animation: gridMove 5s linear infinite;
+        }
+        body.theme-kawaii .bg-kawaii { display: block; }
+        .bg-kawaii { background: linear-gradient(120deg, #a18cd1 0%, #fbc2eb 100%); }
+        .bg-kawaii-shapes .shape { position: absolute; font-size: 4rem; opacity: 0.6; animation: floatUp 15s linear infinite; }
+        .s1 { top: 100%; left: 10%; animation-duration: 18s; }
+        .s2 { top: 100%; left: 80%; animation-duration: 12s; font-size: 2rem; }
+        .s3 { top: 100%; left: 40%; animation-duration: 25s; font-size: 5rem; }
+        body.theme-retro .bg-retro { display: block; }
+        .bg-retro { 
+            background-color: #3d0000;
+            background-image: repeating-linear-gradient(45deg, #4d0000 25%, transparent 25%, transparent 75%, #4d0000 75%, #4d0000), repeating-linear-gradient(45deg, #4d0000 25%, #2b0808 25%, #2b0808 75%, #4d0000 75%, #4d0000);
+            background-position: 0 0, 20px 20px; background-size: 40px 40px;
+            animation: movePattern 20s linear infinite;
+        }
+        @keyframes gridMove { 0% {transform:perspective(500px) rotateX(60deg) translateY(0);} 100% {transform:perspective(500px) rotateX(60deg) translateY(50px);} }
+        @keyframes floatUp { 0% {transform: translateY(0) rotate(0deg); opacity:0;} 20% {opacity:0.8;} 100% {transform: translateY(-110vh) rotate(360deg); opacity:0;} }
+        @keyframes movePattern { 0% {background-position: 0 0, 20px 20px;} 100% {background-position: 40px 40px, 60px 60px;} }
+        /* =========================================
+           3. UI LAYOUT 
+           ========================================= */
+        #intro-container {
+            position: absolute; z-index: 50; text-align: center; max-width: 800px; padding: 30px;
+            background: var(--glass-panel); border: 4px solid var(--accent-color);
+            border-radius: var(--border-radius); box-shadow: var(--glow);
+            backdrop-filter: blur(10px); transition: all 0.5s ease;
+            max-height: 95vh; overflow-y: auto;
+        }
+        #intro-container.hidden { opacity: 0; pointer-events: none; transform: scale(1.5); filter: blur(20px); }
+        h1 {
+            font-family: var(--font-header); font-size: 3.5rem; margin: 0;
+            color: var(--accent-color); text-transform: uppercase;
+            text-shadow: 3px 3px 0px var(--secondary-color); margin-bottom: 10px;
+        }
+        .theme-switcher { display: flex; justify-content: center; gap: 20px; margin-bottom: 20px; }
+        .theme-btn {
+            width: 50px; height: 50px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.5); cursor: pointer;
+            display: flex; justify-content: center; align-items: center; font-size: 1.5rem;
+            transition: transform 0.2s; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .theme-btn.active { border-color: var(--accent-color); transform: scale(1.2); box-shadow: 0 0 20px var(--accent-color); }
+        /* Leaderboard */
+        .intro-leaderboard {
+            background: rgba(0,0,0,0.1); border: 2px solid var(--secondary-color);
+            border-radius: var(--border-radius); padding: 15px; margin: 15px auto;
+            width: 80%; max-width: 400px;
+        }
+        .leader-title { font-family: var(--font-header); color: var(--accent-color); margin-bottom: 10px; font-size: 1.2rem; border-bottom: 1px solid var(--secondary-color); padding-bottom: 5px; }
+        .leader-row { 
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 8px 10px; border-bottom: 1px dashed rgba(255,255,255,0.2);
+            font-size: 1rem; font-family: var(--font-main);
+        }
+        .leader-left { display: flex; align-items: center; gap: 10px; }
+        .leader-score { font-weight: bold; color: var(--secondary-color); }
+        #username-input {
+            padding: 15px; font-size: 1.2rem; width: 250px; text-align: center;
+            border: 2px solid var(--secondary-color); background: var(--input-bg);
+            color: var(--text-color); font-family: var(--font-main);
+            border-radius: var(--border-radius); outline: none; margin-bottom: 20px;
+        }
+        #username-input:focus { border-color: var(--accent-color); box-shadow: 0 0 10px var(--accent-color); }
+        .level-row { display: flex; gap: 15px; justify-content: center; }
+        .btn-level {
+            padding: 15px 30px; border: 2px solid var(--accent-color);
+            background: var(--btn-bg); color: var(--text-color); cursor: pointer;
+            font-family: var(--font-header); font-size: 1.2rem;
+            border-radius: var(--border-radius); transition: 0.2s;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.2);
+        }
+        .btn-level:hover { transform: translateY(-5px); background: var(--accent-color); color: var(--bg-color); }
+        /* Game Machine */
+        #game-wrapper {
+            position: absolute; left: 50%; top: 80px; opacity: 0; transform: translateX(-50%) scale(0.9); pointer-events: none; transition: 0.5s;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        #game-wrapper.visible { opacity: 1; transform: translateX(-50%) scale(1); pointer-events: auto; }
+        .hud-header { width: 380px; display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 15px; }
+        .hud-timer { font-family: var(--font-header); font-size: 2.2rem; color: var(--accent-color); text-shadow: 0 2px 5px rgba(0,0,0,0.3); }
+        .player-display { font-size: 1rem; color: var(--secondary-color); font-weight: bold; display: flex; align-items: center; gap: 5px; }
+        .icon-btn {
+            width: 45px; height: 45px; border-radius: 50%; border: 2px solid var(--accent-color);
+            background: var(--btn-bg); color: var(--accent-color); cursor: pointer; font-size: 1.2rem;
+            display: flex; justify-content: center; align-items: center; transition: 0.2s;
+        }
+        .icon-btn:hover { background: var(--accent-color); color: black; }
+        .icon-btn.exit { border-color: #ff4757; color: #ff4757; }
+        .icon-btn.exit:hover { background: #ff4757; color: white; }
+        .pa {
+            position: relative; width: 400px; height: 640px;
+            background: var(--btn-bg); border: 8px solid var(--secondary-color);
+            border-radius: var(--border-radius); box-shadow: var(--glow);
+            display: flex; flex-direction: column; align-items: center; padding-top: 15px;
+        }
+        .pa__playfield {
+            position: relative; width: 340px; height: 440px;
+            border: 4px solid var(--secondary-color); overflow: hidden;
+            border-radius: calc(var(--border-radius) / 2); box-shadow: inset 0 0 30px rgba(0,0,0,0.5);
+        }
+        body.theme-cyber .pa__playfield { background: #0a0a12; }
+        body.theme-kawaii .pa__playfield { background: linear-gradient(to bottom, #dff9fb, #c7ecee); }
+        body.theme-retro .pa__playfield { background: #1a0505; }
+        canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; }
+        
+        .pa__ui { width: 100%; height: 140px; display: flex; justify-content: space-around; align-items: center; border-top: 2px solid var(--secondary-color); background: rgba(0,0,0,0.2); }
+        .pa__coin-tray { padding: 10px 20px; border: 2px solid var(--accent-color); border-radius: 10px; text-align: center; min-width: 100px; background: var(--btn-bg); }
+        #score-display { font-size: 1.8rem; color: var(--accent-color); font-family: var(--font-header); font-weight: bold; }
+        #lever-btn {
+            width: 80px; height: 80px; border-radius: 50%;
+            background: var(--accent-color); border: 4px solid var(--secondary-color);
+            color: var(--bg-color); display: flex; justify-content: center; align-items: center; cursor: pointer;
+            font-weight: bold; font-family: var(--font-header); font-size: 1.2rem; user-select: none; z-index: 20;
+        }
+        #lever-btn:active { transform: scale(0.9); }
+        #strength-bar-container { width: 20px; height: 80px; border: 2px solid var(--secondary-color); position: relative; margin-right: 15px; background: rgba(0,0,0,0.5); border-radius: 5px; overflow: hidden;
+        }
+        #strength-fill { height: 0%; width: 100%; background: linear-gradient(to top, var(--secondary-color), var(--accent-color)); position: absolute; bottom: 0; }
+        /* POPUP TEXT STYLE */
+        .score-popup {
+            position: absolute; font-family: var(--font-header); font-weight: bold; font-size: 1.8rem;
+            pointer-events: none; animation: popupAnim 1s forwards; z-index: 100;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.5); white-space: nowrap;
+        }
+        @keyframes popupAnim {
+            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+            20% { transform: translateY(-20px) scale(1.3); opacity: 1; }
+            100% { transform: translateY(-80px) scale(1); opacity: 0; }
+        }
+        /* PRIZE MODAL */
+        #prize-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 100; opacity: 0; pointer-events: none;
+        display: flex; justify-content: center; align-items: center; transition: 0.3s; }
+        #prize-modal.visible { opacity: 1; pointer-events: auto; }
+        
+        .prize-card {
+            background: var(--glass-panel); border: 2px solid var(--accent-color); padding: 30px;
+            border-radius: var(--border-radius); text-align: center; max-width: 800px; width: 95%;
+            box-shadow: var(--glow); max-height: 95vh; overflow-y: auto; display: flex; gap: 20px;
+            backdrop-filter: blur(20px);
+        }
+        
+        .modal-cols { display: flex; width: 100%; gap: 20px; text-align: left; }
+        .shop-col { flex: 2; }
+        .leaderboard-col { flex: 1; border-left: 2px solid var(--secondary-color); padding-left: 20px; }
+        .prize-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+        .prize-option {
+            background: rgba(255,255,255,0.1); padding: 10px; border-radius: var(--border-radius); cursor: pointer;
+            border: 2px solid transparent; opacity: 0.5; pointer-events: none; text-align: center;
+        }
+        .prize-option.affordable { opacity: 1; pointer-events: auto; border-color: var(--accent-color); }
+        .prize-option.bought { background: var(--accent-color); opacity: 1; pointer-events: none; }
+        .prize-option.bought * { color: var(--bg-color); }
+        .leaderboard-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .leaderboard-table th { color: var(--secondary-color); text-align: left; border-bottom: 1px solid white; font-size: 0.8rem; }
+        .leaderboard-table td { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-family: var(--font-main); }
+        .leaderboard-table .highlight { color: var(--accent-color); font-weight: bold; }
+        /* ZOOM EFFECT */
+        #prize-zoom-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 500; display: none; justify-content: center;
+        align-items: center; flex-direction: column; pointer-events: none; }
+        #prize-zoom-overlay.active { display: flex; animation: fadeIn 0.3s; }
+        .zoom-emoji { font-size: 12rem; display: block; filter: drop-shadow(0 0 50px var(--accent-color)); animation: zoomIn 0.5s; }
+        .zoom-text { font-family: var(--font-header); font-size: 3rem; color: var(--accent-color); margin-top: 20px; animation: slideUp 0.5s; }
+        @keyframes zoomIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .hidden { display: none; }
+        @media (max-width: 800px) { .modal-cols { flex-direction: column; } .leaderboard-col { border-left: none; border-top: 2px solid var(--secondary-color); padding-left: 0;
+        padding-top: 20px; } }
+    </style>
+</head>
+<body class="theme-kawaii">
+    <div class="bg-layer bg-cyber"><div class="cyber-grid"></div></div>
+    <div class="bg-layer bg-kawaii">
+        <div class="bg-kawaii-shapes">
+            <div class="shape s1"> ☁️ </div><div class="shape s2"> ⭐ </div><div class="shape s3"> 🌸 </div>
+        </div>
+    </div>
+    <div class="bg-layer bg-retro"></div>
+    <div id="intro-container">
+        <h3 style="color:var(--secondary-color); letter-spacing:4px; margin-bottom:10px;">SELECT STYLE</h3>
+        
+        <div class="theme-switcher">
+            <div class="theme-btn" onclick="switchTheme('cyber')" style="background:#000; color:#00f3ff; border-color:#00f3ff;"> ⚡ </div>
+            <div class="theme-btn active" onclick="switchTheme('kawaii')" style="background:#fff; color:#ff9ff3; border-color:#ff9ff3;"> 💖 </div>
+            <div class="theme-btn" onclick="switchTheme('retro')" style="background:#4a0000; color:#ffd700; border-color:#ffd700;"> 🎰 </div>
+        </div>
+        <h1>PACHINKO<br>MASTER</h1>
+        <div class="intro-leaderboard">
+            <div class="leader-title"> 🏆  TOP PLAYERS</div>
+            <div id="intro-leaderboard-list"></div>
+        </div>
+        
+        <input type="text" id="username-input" placeholder="ENTER YOUR NAME" maxlength="10">
+        <p>SELECT DIFFICULTY:</p>
+        <div class="level-row">
+            <button class="btn-level" onclick="enterGame('easy')">EASY</button>
+            <button class="btn-level" onclick="enterGame('medium')">NORMAL</button>
+            <button class="btn-level" onclick="enterGame('hard')">HARD</button>
+        </div>
+    </div>
+    <div id="game-wrapper">
+        <div class="hud-header">
+            <div class="player-display">
+                <span id="player-avatar" style="font-size:1.5rem; margin-right:5px;"></span>
+                <span id="hud-username">GUEST</span>
+            </div>
+            <div class="hud-timer">TIME: <span id="timer">60</span></div>
+            <div style="display:flex; gap:10px;">
+                <button id="pause-btn" class="icon-btn" onclick="togglePause()"> ⏸ </button>
+                <button id="sound-toggle" class="icon-btn" onclick="toggleSound()"> 🔊 </button>
+                <button id="exit-btn" class="icon-btn exit" onclick="exitGame()"> ✕ </button>
+                <button id="restart-game-btn" class="icon-btn" onclick="startGame()"> ↻ </button>
+            </div>
+        </div>
+        <div class="pa">
+            <div class="pa__brand-plate" style="color:var(--secondary-color); font-weight:bold; letter-spacing:2px; margin-bottom:5px;">JACKPOT</div>
+            <div class="pa__playfield">
+                <canvas id="gameCanvas" width="340" height="440"></canvas>
+            </div>
+            <div class="pa__ui">
+                <div class="pa__coin-tray">
+                    <div class="label" style="font-size:0.8rem; color:var(--secondary-color);">SCORE</div>
+                    <span id="score-display">0</span>
+                </div>
+                <div class="pa__lever-group" style="display:flex; align-items:center;">
+                    <div id="strength-bar-container"><div id="strength-fill"></div></div>
+                    <div id="lever-btn">PULL</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="prize-zoom-overlay">
+        <div class="zoom-content" style="text-align:center;">
+            <div class="zoom-emoji" id="zoom-emoji"> 💎 </div>
+            <div class="zoom-text" id="zoom-text">DIAMOND</div>
+        </div>
+    </div>
+    <div id="prize-modal">
+        <div class="prize-card">
+            <div class="modal-cols">
+                <div class="shop-col">
+                    <h2 style="margin:0;">MARKET CLOSED</h2>
+                    <p>SCORE: <span id="final-score" style="font-weight:bold; font-size:1.5rem; color:var(--accent-color);">0</span></p>
+                    <div style="border-top:1px solid var(--secondary-color); margin:15px 0;"></div>
+                    <h3 style="color:var(--accent-color);">REWARDS</h3>
+                    <div class="prize-grid" id="prize-grid-container"></div>
+                    <div id="prize-message" style="margin-top:10px; font-weight:bold; height:1.2em; color:var(--accent-color);"></div>
+                </div>
+                <div class="leaderboard-col">
+                    <h3>LEADERBOARD</h3>
+                    <table class="leaderboard-table">
+                        <thead><tr><th>#</th><th>PLAYER</th><th>PTS</th></tr></thead>
+                        <tbody id="leaderboard-body"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div style="width:100%; margin-top:20px; display:flex; justify-content:center; gap:10px;">
+                <button class="btn-level" id="restart-btn-modal" onclick="playAgainFromModal()">PLAY AGAIN</button>
+                <button class="btn-level" id="modal-exit-btn" onclick="exitGame()" style="background:#ff3333; border-color:#ff3333; color:white;">EXIT</button>
+            </div>
+        </div>
+    </div>
+   <audio id="bgm" src="intro.mp4" loop></audio>
+
+<audio id="game-over-sound" src="gameover.mp4"></audio>
+    <script>
+        // --- CONFIG & STATE ---
+        const AVATARS = [" 🐻 "," 🐱 "," 🐼 "," 🦊 "," 🐯 "," 🐶 "," 🐰 "," 🐨 "," 🐸 "];
+        let currentTheme = 'kawaii';
+        let username = "Guest";
+        let userAvatar = " 🐻 ";
+        let gameState = 'intro';
+
+        // (Audio) — do not auto-play on first interaction. `bgm` will be started in `startGame()`.
+        
+        let leaderboards = [
+            { name: "NEO", score: 8000, avatar: " 🐯 " },
+            { name: "KAI", score: 5500, avatar: " 🦊 " },
+            { name: "YUNA", score: 3200, avatar: " 🐰 " }
+        ];
+        
+        const THEME_DATA = {
+            cyber: {
+                ball: '#ffffff', ballGlow: '#00f3ff', peg: '#fff', wall: '#00f3ff', 
+                centerSymbol: '⚡', popupColor: '#00f3ff', bgmVol: 0.3,
+                bumperEmoji: '💿', 
+                popups: ["CRITICAL!", "HIT!", "SYNC!", "MEGA!"]
+            },
+            kawaii: {
+                ball: '#ff9ff3', ballGlow: '#fff', peg: '#55efc4', wall: '#b2bec3',
+                centerSymbol: '💖', popupColor: '#ff7675', bgmVol: 0.2,
+                bumperEmoji: '🍩', 
+                popups: ["So Cute!", "Wow!", "Yay!", "Lovely!"]
+            },
+            retro: {
+                ball: 'silver', ballGlow: 'none', peg: '#ffd700', wall: '#888',
+                centerSymbol: '👑', popupColor: '#ffd700', bgmVol: 0.3,
+                bumperEmoji: '🍄', 
+                popups: ["NICE!", "LUCKY!", "WIN!", "JACKPOT!"]
+            }
+        };
+        
+        const LEVELS = {
+            easy: { name: 'EASY', gravity: 0.20, friction: 0.99, rows: 11, cupScale: 1.1, spinners: true }, 
+            medium: { name: 'MEDIUM', gravity: 0.35, friction: 0.98, rows: 14, cupScale: 0.85, pegRadius: 3.5, spinners: true }, 
+            hard: { name: 'HARD', gravity: 0.55, friction: 0.96, rows: 18, cupScale: 0.7, pegRadius: 4, spinners: true, bumpers: true }
+        };
+        
+        // MODIFIED: EXPANDED PRIZE LIST
+        const PRIZES = [
+            { id: 1, name: "Sticker", cost: 200, emoji: " 🏷️ " },
+            { id: 2, name: "Snack", cost: 500, emoji: " 🍭 " },
+            { id: 3, name: "Drink", cost: 1500, emoji: " 🥤 " },
+            { id: 4, name: "Plushie", cost: 2500, emoji: " 🧸 " },
+            { id: 5, name: "T-Shirt", cost: 4000, emoji: " 👕 " },
+            { id: 6, name: "Game", cost: 6000, emoji: " 👾 " },
+            { id: 7, name: "Headset", cost: 8000, emoji: " 🎧 " },
+            { id: 8, name: "Phone", cost: 12000, emoji: " 📱 " },
+            { id: 9, name: "Laptop", cost: 20000, emoji: " 💻 " },
+            { id: 10, name: "Diamond", cost: 50000, emoji: " 💎 " },
+            { id: 11, name: "Robot", cost: 100000, emoji: " 🤖 " },
+            { id: 12, name: "Rocket", cost: 500000, emoji: " 🚀 " }
+        ];
+        // --- DOM ---
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const width = 340, height = 440;
+        const BALL_RADIUS = 6, TUBE_WIDTH = 40;
+        let balls = [], pegs = [], catchers = [], spinners = [], bumpers = [];
+        let score = 0, timeLeft = 60, currentLevel = LEVELS.medium;
+        let isCharging = false, chargePower = 0, chargeDir = 1;
+        let isPlaying = false, isPaused = false;
+        let audioEnabled = true; // controls whether audio is allowed/played
+        let physicsInterval, timerInterval;
+        // --- INIT ---
+        window.onload = function() {
+            renderIntroLeaderboard();
+        };
+        // --- THEME ---
+        window.switchTheme = function(theme) {
+            document.body.className = `theme-${theme}`;
+            currentTheme = theme;
+            document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        };
+        // --- GAME START ---
+        window.enterGame = function(difficulty) {
+            // Move to the game screen (existing logic)
+            gameState = 'playing';
+            const inputName = document.getElementById('username-input').value.trim();
+            if(!inputName) { alert("PLEASE ENTER YOUR NAME"); return; }
+
+            username = inputName.toUpperCase();
+            userAvatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+
+            document.getElementById('hud-username').innerText = username;
+            document.getElementById('player-avatar').innerText = userAvatar;
+            currentLevel = LEVELS[difficulty];
+            document.getElementById('intro-container').classList.add('hidden');
+            document.getElementById('game-wrapper').classList.add('visible');
+
+            // Call initGame if present, otherwise fallback to startGame
+            if(typeof initGame === 'function') initGame(difficulty); else startGame();
+        };
+        window.startGame = function() {
+            // If the user entered a name in the input, use it when starting or restarting the game
+            const inputEl = document.getElementById('username-input');
+            const inputName = inputEl ? inputEl.value.trim() : '';
+            if (inputName) {
+                username = inputName.toUpperCase();
+                userAvatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+                document.getElementById('hud-username').innerText = username;
+                document.getElementById('player-avatar').innerText = userAvatar;
+            }
+
+            score = 0; timeLeft = 60; balls = []; isPlaying = true; isPaused = false;
+
+            // Play intro/background music for the gameplay (only if audio enabled)
+            const bgm = document.getElementById('bgm');
+            if (bgm) {
+                try {
+                    bgm.volume = THEME_DATA[currentTheme].bgmVol || 0.2;
+                    bgm.loop = true;
+                    bgm.muted = !audioEnabled;
+                    if (audioEnabled) bgm.play().catch(()=>{});
+                } catch(e) {}
+            }
+            
+            // RESET PAUSE BUTTON
+            const pBtn = document.getElementById('pause-btn');
+            pBtn.innerText = " ⏸ ";
+            pBtn.style.background = "";
+
+            document.getElementById('score-display').innerText = "0";
+            document.getElementById('timer').innerText = "60";
+            document.getElementById('prize-modal').classList.remove('visible');
+            
+            initElements();
+            if(physicsInterval) clearInterval(physicsInterval);
+            physicsInterval = setInterval(update, 1000/60);
+            if(timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if(!isPaused && isPlaying) {
+                    timeLeft--;
+                    document.getElementById('timer').innerText = timeLeft;
+                    if(timeLeft <= 0) endGame();
+                }
+            }, 1000);
+        }
+
+        // initGame wrapper (used by enterGame)
+        function initGame(difficulty) {
+            if(difficulty && LEVELS[difficulty]) currentLevel = LEVELS[difficulty];
+            startGame();
+        }
+        
+        // MODIFIED: PAUSE FUNCTIONALITY
+        window.togglePause = function() {
+            if(!isPlaying) return;
+            isPaused = !isPaused;
+            const btn = document.getElementById('pause-btn');
+            if(isPaused) {
+                btn.innerText = " ▶ ";
+                btn.style.background = "var(--secondary-color)";
+            } else {
+                btn.innerText = " ⏸ ";
+                btn.style.background = "";
+            }
+        };
+
+        // Toggle sound on/off
+        window.toggleSound = function() {
+            audioEnabled = !audioEnabled;
+            const btn = document.getElementById('sound-toggle');
+            if (btn) btn.innerText = audioEnabled ? '🔊' : '🔇';
+
+            const bgm = document.getElementById('bgm');
+            const go = document.getElementById('game-over-sound');
+            if (bgm) {
+                try {
+                    bgm.muted = !audioEnabled;
+                    bgm.loop = true;
+                    if (!audioEnabled) bgm.pause();
+                    else {
+                        // Try to play BGM; browsers may block autoplay until the user interacts
+                        bgm.play().catch(()=>{});
+                    }
+                } catch(e) {}
+            }
+            if (go) try { go.muted = !audioEnabled; } catch(e) {}
+        };
+
+        function endGame() {
+            isPlaying = false; clearInterval(physicsInterval); clearInterval(timerInterval);
+
+            // Stop background music (bgm) and reset
+            const bgm = document.getElementById('bgm');
+            if(bgm) { try { bgm.pause(); bgm.currentTime = 0; } catch(e) {} }
+
+            // Play Game Over sound (only if audio enabled)
+            const gameOverAudio = document.getElementById('game-over-sound');
+            if (gameOverAudio && audioEnabled) { gameOverAudio.play().catch(()=>{}); }
+
+            // Update UI to result state
+            gameState = 'result';
+            document.getElementById('game-wrapper').classList.remove('visible');
+            document.getElementById('final-score').innerText = score;
+            updateLeaderboard(score);
+            renderPrizes();
+            document.getElementById('prize-modal').classList.add('visible');
+        }
+        window.exitGame = function() {
+            isPlaying = false; clearInterval(physicsInterval); clearInterval(timerInterval);
+            document.getElementById('game-wrapper').classList.remove('visible');
+            document.getElementById('prize-modal').classList.remove('visible');
+            document.getElementById('intro-container').classList.remove('hidden');
+            const bgm = document.getElementById('bgm');
+            if(bgm) { try { bgm.pause(); bgm.currentTime = 0; } catch(e) {} }
+
+            // Ensure the Game Over audio is stopped and reset so it doesn't keep playing after exit
+            const go = document.getElementById('game-over-sound');
+            if(go) { try { go.pause(); go.currentTime = 0; } catch(e) {} }
+
+            renderIntroLeaderboard();
+        }
+        // --- LEADERBOARDS ---
+        function updateLeaderboard(currentScore) {
+            leaderboards.push({ name: username, score: currentScore, avatar: userAvatar });
+            leaderboards.sort((a, b) => b.score - a.score);
+            leaderboards = leaderboards.slice(0, 5); // Keep top 5
+            
+            const tbody = document.getElementById('leaderboard-body');
+            tbody.innerHTML = "";
+            leaderboards.forEach((p, index) => {
+                const row = document.createElement('tr');
+                if(p.name === username && p.score === currentScore) row.classList.add('highlight');
+                row.innerHTML = `<td>#${index+1}</td><td>${p.avatar} ${p.name}</td><td>${p.score}</td>`;
+                tbody.appendChild(row);
+            });
+        }
+        function renderIntroLeaderboard() {
+            const list = document.getElementById('intro-leaderboard-list');
+            list.innerHTML = "";
+            const top3 = leaderboards.slice(0, 3);
+            top3.forEach((p, idx) => {
+                const div = document.createElement('div');
+                div.className = "leader-row";
+                div.innerHTML = `
+                    <div class="leader-left">
+                        <span>#${idx+1}</span>
+                        <span class="leader-face">${p.avatar}</span>
+                        <span>${p.name}</span>
+                    </div>
+                    <div class="leader-score">${p.score}</div>
+                `;
+                list.appendChild(div);
+            });
+        }
+        // --- PRIZES & ZOOM ---
+        function renderPrizes() {
+            const grid = document.getElementById('prize-grid-container');
+            grid.innerHTML = "";
+            PRIZES.forEach(p => {
+                const div = document.createElement('div');
+                div.className = "prize-option";
+                div.innerHTML = `<div class="cost">${p.cost}</div><div class="emoji">${p.emoji}</div><div class="name">${p.name}</div>`;
+                if(score >= p.cost) div.classList.add('affordable');
+                div.onclick = function() {
+                    if(score >= p.cost) {
+                        score -= p.cost;
+                        document.getElementById('final-score').innerText = score;
+                        div.classList.add('bought'); div.classList.remove('affordable'); div.onclick = null;
+                        document.getElementById('prize-message').innerText = "GET: " + p.name;
+                        triggerZoomEffect(p.emoji, p.name);
+                        renderPrizes();
+                    }
+                };
+                grid.appendChild(div);
+            });
+        }
+        function triggerZoomEffect(emoji, text) {
+            const overlay = document.getElementById('prize-zoom-overlay');
+            document.getElementById('zoom-emoji').innerText = emoji;
+            document.getElementById('zoom-text').innerText = text;
+            overlay.classList.add('active');
+            setTimeout(() => { overlay.classList.remove('active'); }, 2000);
+        }
+        // --- PHYSICS & DRAWING ---
+        function initElements() {
+            pegs = []; catchers = []; spinners = []; bumpers = [];
+            const rows = currentLevel.rows;
+            const pegR = currentLevel.pegRadius || 3;
+            const spacingX = (width - TUBE_WIDTH) / 9;
+            const spacingY = 320 / rows;
+            const scale = currentLevel.cupScale;
+            
+            // Colors
+            const cMain = currentTheme === 'kawaii' ? '#ff9ff3' : (currentTheme === 'cyber' ? '#00f3ff' : '#ffd700');
+            const cAlt = currentTheme === 'kawaii' ? '#54a0ff' : (currentTheme === 'cyber' ? '#ff0055' : '#c0392b');
+            
+            // 1. GENERATE PEGS
+            for(let r=0; r<rows; r++) {
+                let offset = (r%2===0) ? spacingX/2 : 0;
+                for(let c=1; c<9; c++) {
+                    let x = (c*spacingX) + offset + 15;
+                    let y = 100 + (r*spacingY);
+                    pegs.push({x, y, r: pegR});
+                }
+            }
+            
+            // 2. CENTRAL BUMPER (Special Type: Center)
+            // Nudge the center bumper slightly left on HARD mode to make center hits more reachable
+            const centerX = (currentLevel && currentLevel.name === 'HARD') ? (width/2 - 15) : (width/2);
+            bumpers.push({x: centerX, y: 210, r: 40, isCenter: true}); 
+
+            // 3. LEVEL SPECIFIC CHALLENGES
+            
+            // -- EASY MODE
+            if (currentLevel.name === 'EASY') {
+                catchers.push({x: width/2 - 40, y: height - 40, w: 80, h: 20, score: 500, c: cMain}); 
+                catchers.push({x: 20, y: height - 40, w: 50, h: 20, score: 250, c: cAlt}); 
+                catchers.push({x: width - 90, y: height - 40, w: 50, h: 20, score: 250, c: cAlt}); 
+                
+                // Spinner
+                spinners.push({x: width/2, y: 280, r: 20, angle: 0, speed: 0.1, len: 35}); 
+            }
+            // -- MEDIUM MODE
+            if (currentLevel.name === 'MEDIUM') {
+                catchers.push({x: width/2 - 50, y: height - 40, w: 40, h: 20, score: 1000, c: cMain});
+                catchers.push({x: width/2 + 10, y: height - 40, w: 40, h: 20, score: 1000, c: cMain});
+                catchers.push({x: 20, y: height - 80, w: 30, h: 20, score: 2000, c: cAlt});
+                catchers.push({x: width - 50, y: height - 80, w: 30, h: 20, score: 2000, c: cAlt});
+                spinners.push({x: 80, y: 250, r: 25, angle: 0, speed: 0.1, len: 40});
+                spinners.push({x: width-80, y: 250, r: 25, angle: 0, speed: -0.1, len: 40});
+                spinners.push({x: width/2, y: 320, r: 20, angle: 0, speed: 0.2, len: 30});
+            }
+            // -- HARD MODE
+            if (currentLevel.name === 'HARD') {
+                catchers.push({x: width/2 - 25, y: height - 30, w: 50, h: 20, score: 5000, c: cMain});
+                catchers.push({x: 60, y: 350, w: 35, h: 15, score: 1500, c: cAlt}); 
+                catchers.push({x: width - 95, y: 350, w: 35, h: 15, score: 1500, c: cAlt}); 
+                
+                // Funnels (Bumpers to guide balls)
+                bumpers.push({x: 10, y: 330, r: 10});
+                bumpers.push({x: width - 50, y: 330, r: 10});
+
+                spinners.push({x: width/2, y: 120, r: 15, angle: 0, speed: 0.25, len: 35});
+                spinners.push({x: 100, y: 300, r: 15, angle: 0, speed: 0.2, len: 30});
+                spinners.push({x: width-100, y: 300, r: 15, angle: 0, speed: -0.2, len: 30});
+                bumpers.push({x: 60, y: 200, r: 8});
+                bumpers.push({x: width-60, y: 200, r: 8});
+                bumpers.push({x: width/2, y: 250, r: 10});
+            }
+        }
+        // --- CONTROLS ---
+        const leverBtn = document.getElementById('lever-btn');
+        const powerFill = document.getElementById('strength-fill');
+        leverBtn.addEventListener('mousedown', () => {
+            if(balls.length < 5 && isPlaying && !isPaused) isCharging = true;
+        });
+        document.addEventListener('mouseup', () => {
+            if(isCharging) {
+                spawnBall();
+                isCharging = false;
+                chargePower = 0;
+                powerFill.style.height = '0%';
+            }
+        });
+        function spawnBall() {
+            // Velocity based on charge power
+            let vy = -8 - (chargePower * 0.25); 
+            // Slight jitter; make a stronger left bias for HARD mode so balls head toward center
+            let vx = (Math.random() - 0.5) * 2;
+            // Use charge to amplify leftward velocity on HARD
+            if (currentLevel && currentLevel.name === 'HARD') {
+                vx -= 1.8 + (chargePower * 0.08); // bias leftwards proportional to charge
+            } else {
+                vx -= (chargePower * 0.02); // small effect on other modes
+            }
+            // Start further left for HARD mode so balls need less horizontal travel
+            let startX = (currentLevel && currentLevel.name === 'HARD') ? (width - TUBE_WIDTH - 80) : (width - 20);
+
+            // Clamp to ensure a strong leftward start for HARD
+            if (currentLevel && currentLevel.name === 'HARD' && vx > -9) vx = -9;
+
+            balls.push({
+                x: startX, // Start in launch tube (or slightly left for HARD)
+                y: height - 20,
+                vx: vx,
+                vy: vy,
+                r: BALL_RADIUS,
+                active: true,
+                inTube: true // Flag to handle tube physics
+            });
+        }
+        // --- UPDATE LOOP ---
+        function update() {
+            if(!isPlaying || isPaused) return;
+            // Charge Logic
+            if(isCharging) {
+                // Increase charge speed on HARD mode so lever builds power faster
+                let chargeInc = (currentLevel && currentLevel.name === 'HARD') ? 2.8 * chargeDir : 1.5 * chargeDir;
+                chargePower += chargeInc;
+                if(chargePower > 100) chargeDir = -1;
+                if(chargePower < 0) chargeDir = 1;
+                powerFill.style.height = Math.max(0, Math.min(100, chargePower)) + '%';
+            }
+            // Spinner Logic
+            spinners.forEach(s => s.angle += s.speed);
+            // Ball Physics
+            for(let i = balls.length - 1; i >= 0; i--) {
+                let b = balls[i];
+                
+                // Gravity
+                b.vy += currentLevel.gravity;
+                b.vx *= currentLevel.friction;
+                b.vy *= currentLevel.friction;
+                b.x += b.vx;
+                b.y += b.vy;
+                // 1. Walls
+                if(b.x < b.r) { b.x = b.r; b.vx *= -0.7; }
+                if(b.x > width - b.r) { b.x = width - b.r; b.vx *= -0.7; }
+                
+                // Tube Logic (Right wall barrier)
+                if(b.inTube) {
+                    if(b.y < 150) { 
+                        b.inTube = false;
+                        // Stronger leftward kick for HARD to help reach center
+                        let kick = 3 + Math.random();
+                        if (currentLevel && currentLevel.name === 'HARD') kick += 3; // extra force for HARD
+                        b.vx -= kick; // Kick left into playfield
+                        // Ensure a minimum leftward velocity on HARD so the ball reaches center reliably
+                        if (currentLevel && currentLevel.name === 'HARD') {
+                            if (b.vx > -8) b.vx = -8; // force at least -8 to the left
+                        }
+                    } else if (b.x < width - TUBE_WIDTH) { // Keep in tube
+                        b.x = width - TUBE_WIDTH + b.r;
+                        b.vx *= -0.5;
+                    }
+                }
+                // 2. Peg Collisions
+                if(!b.inTube) {
+                    pegs.forEach(p => {
+                        let dx = b.x - p.x;
+                        let dy = b.y - p.y;
+                        let dist = Math.sqrt(dx*dx + dy*dy);
+                        if(dist < b.r + p.r) {
+                            // Elastic Collision response
+                            let angle = Math.atan2(dy, dx);
+                            let tx = p.x + Math.cos(angle) * (b.r + p.r);
+                            let ty = p.y + Math.sin(angle) * (b.r + p.r);
+                            b.x = tx; b.y = ty; // Move out of overlap
+                            
+                            // Bounce velocity
+                            let speed = Math.sqrt(b.vx*b.vx + b.vy*b.vy) * 0.7;
+                            b.vx = Math.cos(angle) * speed;
+                            b.vy = Math.sin(angle) * speed;
+                            
+                            // Add slight chaos
+                            b.vx += (Math.random() - 0.5);
+                        }
+                    });
+                    // 3. Spinner Collisions (Line collision simplified)
+                    spinners.forEach(s => {
+                        // Check distance to center
+                        let dx = b.x - s.x;
+                        let dy = b.y - s.y;
+                        if(Math.sqrt(dx*dx + dy*dy) < s.len) {
+                            // Rotational kick
+                            b.vx += Math.cos(s.angle) * 2;
+                            b.vy += Math.sin(s.angle) * 2;
+                        }
+                    });
+                    // 4. Bumper Collisions
+                    bumpers.forEach(bm => {
+                        let dx = b.x - bm.x;
+                        let dy = b.y - bm.y;
+                        let dist = Math.sqrt(dx*dx + dy*dy);
+                        if(dist < b.r + bm.r) {
+                            // Hit bumper
+                            let angle = Math.atan2(dy, dx);
+                             let tx = bm.x + Math.cos(angle) * (b.r + bm.r);
+                            let ty = bm.y + Math.sin(angle) * (b.r + bm.r);
+                            b.x = tx; b.y = ty; 
+
+                            let speed = Math.sqrt(b.vx*b.vx + b.vy*b.vy);
+                            b.vx = Math.cos(angle) * speed * 1.5; // Extra bouncy
+                            b.vy = Math.sin(angle) * speed * 1.5;
+                        }
+                    });
+                    // 5. Catchers
+                    catchers.forEach(c => {
+                        if(b.y > c.y && b.y < c.y + c.h && b.x > c.x && b.x < c.x + c.w) {
+                            score += c.score;
+                            document.getElementById('score-display').innerText = score;
+                            // MODIFIED: Put cute words here
+                            const words = THEME_DATA[currentTheme].popups;
+                            const randomWord = words[Math.floor(Math.random() * words.length)];
+                            createPopup(c.x, c.y, "+" + c.score + " " + randomWord);
+                            
+                            b.active = false; // Remove ball
+                        }
+                    });
+                }
+                // Floor (Death)
+                if(b.y > height + 20) {
+                    b.active = false;
+                }
+                if(!b.active) balls.splice(i, 1);
+            }
+            
+            draw();
+        }
+        // --- RENDER LOOP ---
+        function draw() {
+            ctx.clearRect(0, 0, width, height);
+            const theme = THEME_DATA[currentTheme];
+            // Draw Pegs
+            ctx.fillStyle = theme.peg;
+            pegs.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+                ctx.fill();
+            });
+            // Draw Catchers
+            catchers.forEach(c => {
+                ctx.fillStyle = c.c;
+                ctx.fillRect(c.x, c.y, c.w, c.h);
+                // Text
+                ctx.fillStyle = "#fff";
+                ctx.font = "bold 14px Arial";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(c.score, c.x + c.w/2, c.y + c.h/2);
+            });
+            // Draw Spinners
+            ctx.strokeStyle = theme.wall;
+            ctx.lineWidth = 4;
+            spinners.forEach(s => {
+                ctx.beginPath();
+                ctx.moveTo(s.x - Math.cos(s.angle)*s.len, s.y - Math.sin(s.angle)*s.len);
+                ctx.lineTo(s.x + Math.cos(s.angle)*s.len, s.y + Math.sin(s.angle)*s.len);
+                ctx.stroke();
+                // Cross bar
+                ctx.beginPath();
+                ctx.moveTo(s.x - Math.cos(s.angle + 1.57)*s.len, s.y - Math.sin(s.angle + 1.57)*s.len);
+                ctx.lineTo(s.x + Math.cos(s.angle + 1.57)*s.len, s.y + Math.sin(s.angle + 1.57)*s.len);
+                ctx.stroke();
+            });
+            // Draw Bumpers as Emojis
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            
+            bumpers.forEach(bm => {
+                if(bm.isCenter) {
+                    // Draw big Center Symbol (Heart/Bolt)
+                    ctx.font = (bm.r * 2) + "px sans-serif";
+                    ctx.fillText(theme.centerSymbol, bm.x, bm.y + 5); 
+                } else {
+                    // Draw normal Bumper Emoji (Donut/CD)
+                    ctx.font = (bm.r * 2.5) + "px sans-serif";
+                    ctx.fillText(theme.bumperEmoji, bm.x, bm.y + 2); 
+                }
+            });
+            // Draw Launch Tube
+            ctx.strokeStyle = theme.wall;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(width - TUBE_WIDTH, height);
+            ctx.lineTo(width - TUBE_WIDTH, 150);
+            ctx.stroke();
+            // Draw Balls
+            balls.forEach(b => {
+                ctx.fillStyle = theme.ball;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = theme.ballGlow;
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.r, 0, Math.PI*2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            });
+        }
+        function createPopup(x, y, txt) {
+            const el = document.createElement('div');
+            el.className = 'score-popup';
+            el.style.left = (x + document.getElementById('game-wrapper').offsetLeft) + 'px';
+            el.style.top = (y + document.getElementById('game-wrapper').offsetTop) + 'px';
+            el.style.color = THEME_DATA[currentTheme].popupColor;
+            el.innerText = txt; 
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1000);
+        }
+    </script>
+    <div id="copyright" style="position:fixed; right:10px; bottom:6px; font-size:0.85rem; color:var(--secondary-color); opacity:0.9; z-index:1000;">
+        © 2025 雷萊拉 | Lyrathel
+    </div>
+</body>
